@@ -1,0 +1,400 @@
+* { box-sizing: border-box; }
+html, body, #root { margin: 0; padding: 0; height: 100%; background: #1a1a1a; color: #ddd; font-family: system-ui, sans-serif; }
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+.project-picker {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.project-picker h1 {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.project-picker-status {
+  color: #999;
+  font-size: 13px;
+}
+
+.project-picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 220px;
+}
+
+.project-picker-list button {
+  width: 100%;
+}
+
+.header {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+  padding: 8px 12px;
+  background: #252525;
+  border-bottom: 1px solid #333;
+  font-size: 13px;
+}
+
+.header-home-btn {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.header-home-btn:hover .header-title,
+.header-home-btn:hover .header-path {
+  text-decoration: underline;
+}
+
+.header-title { font-weight: 600; }
+.header-path { color: #999; }
+.header-settings-btn {
+  margin-left: auto;
+  padding: 4px 8px;
+  font-size: 15px;
+  line-height: 1;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.drawer {
+  width: 280px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #202020;
+  border-right: 1px solid #333;
+  min-height: 0;
+}
+
+.drawer-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  border-bottom: 1px solid #333;
+}
+
+.render-buttons {
+  display: flex;
+  gap: 6px;
+}
+
+.render-buttons button:first-child { flex: 1; }
+
+.render-icon-btn {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+}
+
+.drawer-layer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #999;
+  border-bottom: 1px solid #333;
+}
+
+.drawer-layer-helpers { display: flex; gap: 6px; }
+.drawer-layer-helpers button { font-size: 11px; padding: 3px 6px; }
+
+.drawer-layer-list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* Bounded (not flex: 1) -- renders are usually few, and the planches list
+   below is the one that should claim the remaining drawer height. */
+.drawer-render-list {
+  max-height: 160px;
+  overflow-y: auto;
+  border-bottom: 1px solid #333;
+}
+
+.drawer-empty {
+  padding: 8px 12px;
+  font-size: 12px;
+  color: #999;
+}
+
+.layer-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-bottom: 1px solid #2a2a2a;
+}
+
+.layer-row.active { background: #2a3a4a; }
+/* Not yet registered (no homography saved) -- flags "there's something to do" here. */
+.layer-row.unregistered { background: #553030; }
+
+.layer-dot {
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid #666;
+  background: none;
+  cursor: pointer;
+}
+
+/* 100% */
+.layer-dot.full {
+  background: #4caf50;
+  border-color: #4caf50;
+}
+
+/* 50% -- the fill level is the opacity, nothing to decode */
+.layer-dot.half {
+  background: linear-gradient(90deg, #4caf50 50%, transparent 50%);
+  border-color: #4caf50;
+}
+
+/* ignored at render time -- empty ring */
+.layer-dot.empty {
+  background: none;
+  border-color: #666;
+}
+
+/* not registered yet -- can't be rendered, not clickable */
+.layer-dot.disabled {
+  width: auto;
+  height: auto;
+  border: none;
+  background: none;
+  font-size: 12px;
+  line-height: 1;
+  cursor: not-allowed;
+}
+
+.layer-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  background: none;
+  border: none;
+  color: #ddd;
+  font-size: 12px;
+  padding: 2px 0;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+button, select, input {
+  background: #333;
+  color: #ddd;
+  border: 1px solid #444;
+  padding: 6px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 13px;
+  font-family: inherit;
+}
+
+button:hover:not(:disabled) { background: #444; }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.status-bar {
+  padding: 6px 12px;
+  background: #252525;
+  border-top: 1px solid #333;
+  font-size: 12px;
+}
+
+.status-bar.busy {
+  background: #5c1414;
+  border-top-color: #7a1c1c;
+}
+
+.status-bar.busy .status { color: #f0d0d0; }
+
+.status { color: #888; }
+
+.panes {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.pane {
+  flex: 1;
+  position: relative;
+  overflow: hidden;
+  border-right: 1px solid #333;
+}
+
+.pane:last-child { border-right: none; }
+
+.pane-empty {
+  width: 100%;
+  height: 100%;
+  background: #000;
+}
+
+.pane-label {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  background: rgba(0,0,0,0.6);
+  padding: 4px 8px;
+  border-radius: 3px;
+  font-size: 12px;
+  z-index: 10;
+  pointer-events: none;
+}
+
+.canvas-host {
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+  background: #0a0a0a;
+}
+.canvas-host.grabbing { cursor: grabbing; }
+.canvas-host.point-drag { cursor: crosshair; }
+
+.handle-hit {
+  fill: transparent;
+  pointer-events: all; /* hit-test the whole (larger) circle, not just its (invisible) paint */
+  cursor: pointer;
+}
+
+/* While actively panning or dragging, keep the host's own cursor instead of
+   letting a handle underneath the pointer show "pointer". */
+.canvas-host.grabbing .handle-hit,
+.canvas-host.point-drag .handle-hit {
+  cursor: inherit;
+}
+
+.canvas-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.own-outline {
+  fill: none;
+  stroke: #ffff00; /* bright yellow */
+  pointer-events: none; /* decorative only, never intercepts clicks/panning */
+}
+
+.registered-polygon {
+  fill: none; /* never filled -- only the line (stroke) is ever styled */
+  stroke: #00e5ff; /* cyan, distinct from the own-outline yellow */
+  pointer-events: all; /* hit-test the whole area, not just the stroke line */
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.registered-polygon:hover {
+  filter: drop-shadow(0 0 3px #00e5ff) drop-shadow(0 0 8px #00e5ff);
+}
+
+/* The currently selected planche's outline: bright green, full opacity, so it
+   stands out clearly among the other (cyan) registered outlines. No hover
+   glow either -- it's not meant to invite interaction with itself. */
+.registered-polygon.current {
+  stroke: rgb(0, 255, 0);
+  stroke-opacity: 1;
+}
+
+.registered-polygon.current:hover {
+  filter: none;
+}
+
+/* While actively panning or dragging a handle, keep the host's own cursor
+   (grabbing/crosshair) instead of letting a hovered polygon show "pointer". */
+.canvas-host.grabbing .registered-polygon,
+.canvas-host.point-drag .registered-polygon {
+  cursor: inherit;
+}
+
+.registered-point {
+  fill: #00e5ff;
+}
+
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.dialog {
+  background: #252525;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 20px;
+  width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dialog h2 { margin: 0; font-size: 15px; }
+
+.dialog-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+  color: #aaa;
+}
+
+.dialog-field input { width: 100%; }
+
+.dialog-info { font-size: 12px; color: #999; }
+
+.dialog-checkbox {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  font-size: 12px;
+  color: #ccc;
+  cursor: pointer;
+}
+
+.dialog-checkbox input { margin-top: 2px; cursor: pointer; }
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 8px;
+}
+
